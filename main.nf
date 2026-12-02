@@ -172,7 +172,9 @@ workflow {
     }
     
     // raw read QC
-    raw_fastqc(fastq_file)
+    raw_fastqc(
+        Channel.of(tuple('raw', fastq_file))
+    )
     multiqc_raw_logs = raw_fastqc.out
     
     /* ----- ORIENTATION DEMULTIPLEXING ----- */
@@ -184,8 +186,9 @@ workflow {
             fastq_file
         )
 
-        demultiplex_orientation.out.trimmed_fastqs \
-        | oriented_fastqc
+        demultiplex_orientation.out.trimmed_fastqs
+            .map { fq -> tuple('oriented', fq) }
+            | oriented_fastqc
         
         orientation_stats(
             demultiplex_orientation.out.trimmed_fastqs,
