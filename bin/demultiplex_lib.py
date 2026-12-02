@@ -28,16 +28,23 @@ def validate_inputs(bc: str, fs: str) -> tuple:
         sys.stderr.write("InputError: .fastq file does not exist\n")
         quit()
 
-    bc_df = pd.read_csv(bc_path, sep=";").dropna(axis=0, inplace=False)
+    bc_df = pd.read_csv(bc_path, sep=";")#.dropna(axis=0, inplace=False)
     bc_df.Library.replace(" ", "_", inplace=True, regex=True)
 
     return bc_df, file_path
 
 def demultiplex(bc_csv: Path, f1: Path) -> None:
     bcs: list = [
-        f"{(row[1]['Library']).strip()}={(row[1]['Sequence']).strip()}$"
+        (f"{row[1]['Library'].strip()}=^{row[1]['i5'].strip()}...{row[1]['Sequence'].strip()}$"
+            if 'i5' in bc_csv.columns and not pd.isna(row[1].get('i5'))
+            else f"{row[1]['Library'].strip()}={row[1]['Sequence'].strip()}$")
         for row in bc_csv.iterrows()
     ]
+
+    #bcs: list = [
+    #    f"{(row[1]['Library']).strip()}={(row[1]['Sequence']).strip()}$"
+    #    for row in bc_csv.iterrows()
+    #]
     bcs = " -a ".join(bcs)  # 3' anchored i7 barcodes
     
     # input file name example = "forward_R1.fastq.gz"

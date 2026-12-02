@@ -24,6 +24,7 @@ A pipeline to demultiplex, map, deduplicate and count target RNA sequences from 
             * `Library`: library name. USE A SINGLE WORD. No spaces, dashes or underscores allowed.
             * `Sequence`: i7 forward sequence
             * `Reverse`: i7 reverse sequence
+            * `i5`: i5 forward sequence if present
     * `annotations.saf`: tab separated file containing the target sequence locations to be quantified by featureCounts
         * structure:
             * `Chr`: chromosome

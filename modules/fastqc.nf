@@ -8,10 +8,10 @@ process fastqc {
     
     """
     mkdir -p ${task.process}
-    for fq in ${fastq_files}; do
+    for fq in \${fastq_files}; do
         base=\$(basename \$fq)
         base_noext=\${base%%.*}
-        fastqc -t 4 -o ${task.process} --outprefix \${base_noext}_${task.process} \$fq
+        fastqc -t 4 --outdir ${task.process}/${base_noext}_${task.process} \$fq
     done
     """
 }

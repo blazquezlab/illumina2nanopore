@@ -172,8 +172,8 @@ workflow {
     }
     
     // raw read QC
-    raw_fastqc(fastq_file)
-    multiqc_raw_logs = raw_fastqc.out
+    //raw_fastqc(fastq_file)
+    //multiqc_raw_logs = raw_fastqc.out
     
     /* ----- ORIENTATION DEMULTIPLEXING ----- */
     if (params.enable_orientation_demultiplexing) {
@@ -184,8 +184,8 @@ workflow {
             fastq_file
         )
 
-        demultiplex_orientation.out.trimmed_fastqs \
-        | oriented_fastqc
+        //demultiplex_orientation.out.trimmed_fastqs \
+        //| oriented_fastqc
         
         orientation_stats(
             demultiplex_orientation.out.trimmed_fastqs,
