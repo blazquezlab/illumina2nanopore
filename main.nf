@@ -43,8 +43,11 @@ include {
 include { 
     align_MINIMAP;
     align_MINIMAP as consensus_MINIMAP } from './modules/minimap'
+    
+include { 
+    RAW_BAM_INDEX;
+    DEDUP_BAM_INDEX } from './modules/samtools'
 
-include { BAM_INDEX } from './modules/samtools'
 
 include { 
     featureCounts_targeted as dup_featureCounts_targeted;
@@ -324,6 +327,8 @@ workflow {
         // output channels
         alignment_bams = align_STAR.out.bams
     }
+    
+    alignment_bams | RAW_BAM_INDEX
 
     /* DEDUPLICATION OF READS */
 
@@ -332,7 +337,7 @@ workflow {
         | dedup_UMI
 
         dedup_UMI.out.dedup_bams \
-        | BAM_INDEX
+        | DEDUP_BAM_INDEX
 
         // output channels
         dedup_bams      = dedup_UMI.out.dedup_bams
@@ -362,11 +367,7 @@ workflow {
 
         // index clustered reads
         dedup_bams \
-        | BAM_INDEX
-    }
-    else {
-        alignment_bams \
-        | BAM_INDEX
+        | DEDUP_BAM_INDEX
     }
 
     /* EXPRESSION QUANTIFICATION */
