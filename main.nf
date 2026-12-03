@@ -172,8 +172,10 @@ workflow {
     }
     
     // raw read QC
-    //raw_fastqc(fastq_file)
-    //multiqc_raw_logs = raw_fastqc.out
+    raw_fastqc(
+    	fastq_file.map { file -> tuple('raw', file) }
+	)
+    multiqc_raw_logs = raw_fastqc.out
     
     /* ----- ORIENTATION DEMULTIPLEXING ----- */
     if (params.enable_orientation_demultiplexing) {
@@ -184,8 +186,9 @@ workflow {
             fastq_file
         )
 
-        //demultiplex_orientation.out.trimmed_fastqs \
-        //| oriented_fastqc
+        //demultiplex_orientation.out.trimmed_fastqs
+        //    .map { fq -> tuple('oriented', fq) }
+        //    | oriented_fastqc
         
         orientation_stats(
             demultiplex_orientation.out.trimmed_fastqs,
@@ -211,16 +214,16 @@ workflow {
 
     /* ----- REVERSE COMPLEMENT OF TRIMMED READS ----- */
     oriented_fastqs \
-    | flatten \
-    | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
-    | reverse_complement
+	    | flatten \
+	    | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
+	    | reverse_complement
 
     reverse_complement.out \
-    | flatten \
-    | filter { it.name =~ /^(forward_R1|reverse_R2)\.fastq.gz$/ } \
-    | collect \
-    | merge_forward_reverse \
-    | set { complemented_fastqs }
+	    | flatten \
+	    | filter { it.name =~ /^(forward_R1|reverse_R2)\.fastq.gz$/ } \
+	    | collect \
+	    | merge_forward_reverse \
+	    | set { complemented_fastqs }
     
     /* LIBRARY DEMULTIPLEXING */
 
