@@ -175,10 +175,10 @@ workflow {
     }
     
     // raw read QC
-    raw_fastqc(
-    	fastq_file.map { file -> tuple('raw', file) }
-	)
-    multiqc_raw_logs = raw_fastqc.out
+    //raw_fastqc(
+    //	fastq_file.map { file -> tuple('raw', file) }
+	//)
+    //multiqc_raw_logs = raw_fastqc.out
     
     /* ----- ORIENTATION DEMULTIPLEXING ----- */
     if (params.enable_orientation_demultiplexing) {
