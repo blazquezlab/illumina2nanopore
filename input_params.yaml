@@ -5,13 +5,6 @@ output_dir: "${baseDir}/G3BP1_TDPLoF_SHSYs-Nanopore"
 # -------- INPUT FASTQ --------
 fastq_dir: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/inputs/fastq"
 
-# -------- BASECALLING --------
-enable_basecalling: false
-enable_gpu: false
-
-fast5_dir: "${baseDir}/inputs"
-config_file: "dna_r9.4.1_450bps_sup.cfg"
-
 # -------- ORIENTATION DEMULTIPLEXING --------
 enable_orientation_demultiplexing: true
 

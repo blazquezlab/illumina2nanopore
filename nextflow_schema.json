@@ -22,33 +22,6 @@
                 }
             }
         },
-        "basecalling_options": {
-            "title": "basecalling_options",
-            "type": "object",
-            "description": "",
-            "default": "",
-            "properties": {
-                "fastq_dir": {
-                    "type": "string",
-                    "default": "inputs/fastq",
-                    "format": "directory-path"
-                },
-                "enable_basecalling": {
-                    "type": "boolean"
-                },
-                "enable_gpu": {
-                    "type": "boolean"
-                },
-                "fast5_dir": {
-                    "type": "string",
-                    "default": "inputs"
-                },
-                "config_file": {
-                    "type": "string",
-                    "default": "dna_r9.4.1_450bps_sup.cfg"
-                }
-            }
-        },
         "demultiplexing": {
             "title": "demultiplexing",
             "type": "object",
@@ -61,19 +34,23 @@
                 },
                 "fw_fp_P5_1": {
                     "type": "string",
-                    "default": "AATGATACGGCGACCACCGAGATCTACACTCTTTCCCTA"
+                    "default": "AATGATACGGCGACCACCGAGATCTACACTCTTTCCCTA",
+                    "hidden": true
                 },
                 "rv_tp_P5_1": {
                     "type": "string",
-                    "default": "TAGGGAAAGAGTGTAGATCTCGGTGGTCGCCGTATCATT"
+                    "default": "TAGGGAAAGAGTGTAGATCTCGGTGGTCGCCGTATCATT",
+                    "hidden": true
                 },
                 "fw_tp_P3_1": {
                     "type": "string",
-                    "default": "ATCTCGTATGCCGTCTTCTGCTTG"
+                    "default": "ATCTCGTATGCCGTCTTCTGCTTG",
+                    "hidden": true
                 },
                 "rv_fp_P3_1": {
                     "type": "string",
-                    "default": "CAAGCAGAAGACGGCATACGAGAT"
+                    "default": "CAAGCAGAAGACGGCATACGAGAT",
+                    "hidden": true
                 },
                 "enable_library_demultiplexing": {
                     "type": "boolean",
@@ -86,11 +63,13 @@
                 },
                 "fw_P5_2": {
                     "type": "string",
-                    "default": "CACGACGCTCTTCCGATCT"
+                    "default": "CACGACGCTCTTCCGATCT",
+                    "hidden": true
                 },
                 "fw_P3_2": {
                     "type": "string",
-                    "default": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC"
+                    "default": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
+                    "hidden": true
                 },
                 "min_length": {
                     "type": "integer",

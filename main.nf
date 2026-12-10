@@ -3,8 +3,6 @@ nextflow.enable.dsl=2
 
 // ------------ MODULES ------------
 
-include { basecall } from './modules/basecall'
-
 include { 
     fastqc as raw_fastqc;
     fastqc as oriented_fastqc} from './modules/fastqc'
@@ -93,15 +91,6 @@ process input_logger {
 
 // ------------ INPUT FILES ------------
 
-if (params.enable_basecalling) {
-    Channel
-        .fromPath("${params.fast5_dir}/*.fast5")
-        .set{fast5_files}
-    Channel
-        .fromPath(params.fast5_dir, type: 'dir')
-        .set{fast5_dir}
-}
-
 if (!params.enable_isoform_counting) {
     Channel
         .fromPath("${params.gtf_file}")
@@ -154,24 +143,13 @@ workflow {
     input_logger(
         csv_dir,
         Channel.fromPath("$baseDir/*.yaml"),
-        {params.enable_basecalling ? params.fast5_dir : params.fastq_dir}
+        params.fastq_dir
     )
 
-    /* ----- BASECALLING ----- */
-    if (params.enable_basecalling) {
-        prefix = fast5_files.map{ it -> getPrefix(it)}.first()
-
-        fast5_dir \
-        | basecall \
-        | collect \
-        | merge_fastqs \
+    Channel
+        .fromPath("$params.fastq_dir/*.fastq.gz") \
         | set { fastq_file }
-    } else {
-        Channel
-            .fromPath("$params.fastq_dir/*.fastq.gz") \
-            | set { fastq_file }
-    }
-    
+   
     // raw read QC
     raw_fastqc(fastq_file)
     multiqc_raw_logs = raw_fastqc.out
