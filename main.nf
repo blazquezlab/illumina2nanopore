@@ -55,7 +55,7 @@ include {
     featureCounts_global as dup_featureCounts_global;
     featureCounts_global as dedup_featureCounts_global } from './modules/subread'
 
-include { plot_results; group_results } from './modules/visualization'
+include { transpose_counts } from './modules/visualization'
 
 
 // ------------ FUNCTIONS ------------
@@ -440,13 +440,10 @@ workflow {
     }
 
     /* RESULT CLEANING AND PLOTTING */
-    all_counts \
-    | flatten \
-    | group_results
-
-    all_counts \
-    | flatten \
-    | plot_results
+    transpose_counts(
+	    dup_featureCounts_targeted.out.counts,
+	    dedup_featureCounts_targeted.out.counts
+	)
 
     /* MULTIQC REPORT */
     multiqc(multiqc_others_logs, multiqc_config)
