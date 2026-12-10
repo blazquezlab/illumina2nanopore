@@ -11,6 +11,9 @@ include {
     multiqc as raw_multiqc;
     multiqc as oriented_multiqc;
     multiqc as multiqc} from './modules/multiqc'
+    
+include { 
+    merge_forward_reverse} from './modules/merge_fastqs'
 
 include {
     stats as orientation_stats;
