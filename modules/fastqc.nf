@@ -1,20 +1,17 @@
 process fastqc {
-    tag "$fastq_file"
-
+    tag "${fastq_files}"
+    
     input:
-    tuple val(prefix), path(fastq_file)
-
+        path fastq_files
     output:
-    path "${prefix}_*_fastqc.html"
-    path "${prefix}_*_fastqc.zip"
-
-    script:
+        path "${task.process}/"
+    
     """
-    fastqc --threads 4 --outdir . $fastq_file
-
-    base=\$(basename "$fastq_file" .fastq.gz)
-
-    mv "\${base}_fastqc.html" "${prefix}_\${base}_fastqc.html"
-    mv "\${base}_fastqc.zip"  "${prefix}_\${base}_fastqc.zip"
+    mkdir -p ${task.process}
+    for fq in ${fastq_files}; do
+        base=\$(basename \$fq)
+        base_noext=\${base%%.*}
+        fastqc -t 4 -o ${task.process} --outprefix \${base_noext}_${task.process} \$fq
+    done
     """
 }

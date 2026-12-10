@@ -65,8 +65,6 @@ def getPrefix(file) {
 }
 
 def getSAF(bam) {
-    prefix = bam.baseName.split("_")[0]
-    // saf = params.saf_file[prefix]
     saf = params.saf_file
     return tuple(saf, bam)
 }
@@ -175,10 +173,8 @@ workflow {
     }
     
     // raw read QC
-    //raw_fastqc(
-    //	fastq_file.map { file -> tuple('raw', file) }
-	//)
-    //multiqc_raw_logs = raw_fastqc.out
+    raw_fastqc(fastq_file)
+    multiqc_raw_logs = raw_fastqc.out
     
     /* ----- ORIENTATION DEMULTIPLEXING ----- */
     if (params.enable_orientation_demultiplexing) {
@@ -189,9 +185,7 @@ workflow {
             fastq_file
         )
 
-        //demultiplex_orientation.out.trimmed_fastqs
-        //    .map { fq -> tuple('oriented', fq) }
-        //    | oriented_fastqc
+        demultiplex_orientation.out.trimmed_fastqs | oriented_fastqc
         
         orientation_stats(
             demultiplex_orientation.out.trimmed_fastqs,
