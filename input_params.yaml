@@ -41,9 +41,6 @@ enable_barcode_demultiplexing: true
 bc_csv: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/inputs/csvs/barcodes.csv"
 
 # -------- UMI CLUSTERING --------
-enable_UMI_treatment: true
-enable_UMI_clustering: false
-
 UMI_length: 10
 UMI_threshold: 1
 window_size: 20

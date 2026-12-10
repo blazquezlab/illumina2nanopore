@@ -88,14 +88,6 @@
                     "default": "inputs/csvs/barcodes.csv",
                     "format": "file-path"
                 },
-                "enable_UMI_treatment": {
-                    "type": "boolean",
-                    "default": true
-                },
-                "enable_UMI_clustering": {
-                    "type": "boolean",
-                    "default": false
-                },
                 "UMI_length": {
                     "type": "integer",
                     "default": 10

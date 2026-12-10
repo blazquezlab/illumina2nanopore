@@ -8,10 +8,6 @@ include {
     fastqc as oriented_fastqc} from './modules/fastqc'
 
 include { 
-    merge_fastqs;
-    merge_forward_reverse} from './modules/merge_fastqs'
-
-include { 
     multiqc as raw_multiqc;
     multiqc as oriented_multiqc;
     multiqc as multiqc} from './modules/multiqc'
@@ -31,8 +27,7 @@ include {
 
 include {
     extract_UMI;
-    dedup_UMI;
-    cluster_UMI } from './modules/umi_tools'
+    dedup_UMI } from './modules/umi_tools'
 
 include { 
     align_STAR;
@@ -266,23 +261,14 @@ workflow {
     }
 
     /* EXTRACT UMI */
+    bc_demultiplex_fastqs \
+    | flatten \
+    | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
+    | extract_UMI
 
-    if (params.enable_UMI_treatment || params.enable_UMI_clustering) {
-        bc_demultiplex_fastqs \
-        | flatten \
-        | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
-        | extract_UMI
+    // output channels
+    extracted_fastqs = extract_UMI.out
 
-        // output channels
-        extracted_fastqs = extract_UMI.out
-    }
-    else {
-        // output channels
-        bc_demultiplex_fastqs \
-        | flatten \
-        | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
-        | set { extracted_fastqs }
-    }
 
     /* ALIGNMENT */
     if (params.enable_minimap) {
@@ -304,43 +290,15 @@ workflow {
 
     /* DEDUPLICATION OF READS */
 
-    if (params.enable_UMI_treatment) {
-        alignment_bams \
-        | dedup_UMI
+    alignment_bams \
+    | dedup_UMI
 
-        dedup_UMI.out.dedup_bams \
-        | DEDUP_BAM_INDEX
+    dedup_UMI.out.dedup_bams \
+    | DEDUP_BAM_INDEX
 
-        // output channels
-        dedup_bams      = dedup_UMI.out.dedup_bams
-        multiqc_others_logs    = multiqc_others_logs.concat(dedup_UMI.out.logs.collect())
-    } 
-    else if (params.enable_UMI_clustering) {
-        // cluster reads by UMI
-        alignment_bams \
-        | cluster_UMI
-
-        // realign clustered reads
-        if (params.enable_minimap) {
-            consensus_MINIMAP(ref_fasta, cluster_UMI.out)
-
-            // output channels
-            dedup_bams = consensus_MINIMAP.out
-        }
-        else {
-            consensus_STAR(
-                cluster_UMI.out,
-                index_dir
-            )
-
-            // output channels
-            dedup_bams = consensus_STAR.out.bams
-        }
-
-        // index clustered reads
-        dedup_bams \
-        | DEDUP_BAM_INDEX
-    }
+    // output channels
+    dedup_bams      = dedup_UMI.out.dedup_bams
+    multiqc_others_logs    = multiqc_others_logs.concat(dedup_UMI.out.logs.collect())
 
     /* EXPRESSION QUANTIFICATION */
 
@@ -381,7 +339,7 @@ workflow {
 
     // repeat with deduplicated bams
 
-    if ((params.enable_UMI_treatment || params.enable_UMI_clustering) && params.enable_isoform_counting) {
+    if (params.enable_isoform_counting) {
 
         dedup_bams \
         | collect \
@@ -397,7 +355,7 @@ workflow {
         all_counts = all_counts.concat(dedup_featureCounts_targeted.out.counts.collect())
         multiqc_others_logs = multiqc_others_logs.concat(dedup_featureCounts_targeted.out.logs.collect()).collect()
     } 
-    else if (!params.enable_isoform_counting && (params.enable_UMI_treatment || params.enable_UMI_clustering)) {
+    else if (!params.enable_isoform_counting) {
         dedup_bams \
         | collect \
         | set { dedup_bams }
