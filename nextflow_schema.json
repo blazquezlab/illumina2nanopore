@@ -142,9 +142,6 @@
             "$ref": "#/definitions/run_options"
         },
         {
-            "$ref": "#/definitions/basecalling_options"
-        },
-        {
             "$ref": "#/definitions/demultiplexing"
         },
         {
