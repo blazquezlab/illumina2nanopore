@@ -1,12 +1,9 @@
 # -------- BASIC CONFIG --------
-run_name: "g3bp1"
 output_dir: "${baseDir}/G3BP1_TDPLoF_SHSYs-Nanopore"
 
 # -------- INPUT FASTQ --------
 fastq_dir: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/inputs/fastq"
-
-# -------- ORIENTATION DEMULTIPLEXING --------
-enable_orientation_demultiplexing: true
+csv_dir:    "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/inputs/csv"
 
 # small rnaseq adapters
 # fw_fp_P5_1: "AATGATACGGCGACCACCGAGATCTACACGTTCAG" 
@@ -22,10 +19,6 @@ fw_tp_P3_1: "ATCTCGTATGCCGTCTTCTGCTTG"
 rv_fp_P3_1: "CAAGCAGAAGACGGCATACGAGAT"
 rv_tp_P5_1: "AGGGAAAGAGTGTAGATCTCGGTGGTCGCCGTATCATT"
 
-# -------- LIBRARY DEMULTIPLEXING --------
-enable_library_demultiplexing: true
-lib_csv: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/inputs/csvs/libraries.csv"
-
 # --------  TRIMMING --------
 # fw_P5_2: "AGTTCTACAGTCCGACGATC"
 # fw_P3_2: "TGGAATTCTCGGGTGCCAAGGAACTCCAGTCAC"
@@ -35,10 +28,6 @@ fw_P3_2: "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC"
 
 min_length: 100
 max_length: 300
-
-# -------- BARCODE DEMULTIPLEXING --------
-enable_barcode_demultiplexing: true
-bc_csv: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/inputs/csvs/barcodes.csv"
 
 # -------- UMI CLUSTERING --------
 UMI_length: 10
@@ -59,8 +48,7 @@ enable_isoform_counting: true
 
 gtf_file: "/media/neuro-rna/E2285B0C285ADF5B/experiments/reference_files/human/gencode.v41.primary_assembly.annotation.gtf"
 
-saf_files:
-  humanv1: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/csvs/TDP_LoF_human_annotation.saf"
+saf_file: "/media/neuro-rna/E2285B0C285ADF5B/people/AneV/G3BP1_TDPLoF_SHSYs-Nanopore/csvs/TDP_LoF_human_annotation.saf"
 
 multimapping_allowed: false
 fraction_allowed: false

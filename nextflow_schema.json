@@ -11,10 +11,21 @@
             "description": "",
             "default": "",
             "properties": {
-                "run_name": {
-                    "type": "string",
-                    "default": "run_test"
-                },
+                "csv_dir": {
+		  "type": "string",
+		  "default": "3trs_analysis_pipeline/inputs/csvs",
+		  "fa_icon": "far fa-folder",
+		  "help_text": "Path to the directory where fiveprime.csv, three prime.csv and annotations.saf are located.\n",
+		  "description": ".csv and .saf directory path",
+		  "format": "directory-path"
+		},
+		"fastq_dir": {
+		  "type": "string",
+		  "default": "3trs_analysis_pipeline/inputs/fastqs",
+		  "description": ".fastq(.gz) files' directory path",
+		  "help_text": "Path to the directory containing the FASTQ files (either gzipped or not) to be used.\n",
+		  "format": "directory-path"
+		},
                 "output_dir": {
                     "type": "string",
                     "default": "output",
@@ -28,10 +39,6 @@
             "description": "",
             "default": "",
             "properties": {
-                "enable_orientation_demultiplexing": {
-                    "type": "boolean",
-                    "default": true
-                },
                 "fw_fp_P5_1": {
                     "type": "string",
                     "default": "AATGATACGGCGACCACCGAGATCTACACTCTTTCCCTA",
@@ -52,15 +59,6 @@
                     "default": "CAAGCAGAAGACGGCATACGAGAT",
                     "hidden": true
                 },
-                "enable_library_demultiplexing": {
-                    "type": "boolean",
-                    "default": true
-                },
-                "lib_csv": {
-                    "type": "string",
-                    "default": "inputs/csvs/libraries.csv",
-                    "format": "file-path"
-                },
                 "fw_P5_2": {
                     "type": "string",
                     "default": "CACGACGCTCTTCCGATCT",
@@ -78,15 +76,6 @@
                 "max_length": {
                     "type": "integer",
                     "default": 300
-                },
-                "enable_barcode_demultiplexing": {
-                    "type": "boolean",
-                    "default": true
-                },
-                "bc_csv": {
-                    "type": "string",
-                    "default": "inputs/csvs/barcodes.csv",
-                    "format": "file-path"
                 },
                 "UMI_length": {
                     "type": "integer",
@@ -131,12 +120,6 @@
                     "default": "inputs/index/annotations.gtf",
                     "format": "file-path"
                 },
-                "saf_file": {
-                    "type": "string",
-                    "default": "inputs/csvs/annotations.saf",
-                    "format": "file-path"
-                },
-                "multimapping_allowed": {
                     "type": "boolean",
                     "default": false
                 },

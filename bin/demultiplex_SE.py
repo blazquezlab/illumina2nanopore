@@ -34,19 +34,25 @@ def validate_inputs(bc: str, fs: str) -> tuple:
 
     return bc_df, fastq
 
+def reverse_complement(seq: str) -> str:
+    comp = str.maketrans("ACGTNacgtn", "TGCANtgcan")
+    return seq.translate(comp)[::-1]
+
+
 def demultiplex(bc_csv: Path, fastq: Path) -> None:
-    # using Reverse barcode for fw reads
+    # using Reverse barcode for fw reads (reverse complement of Sequence)
     bcs: list = [
-        f"{(row[1]['Sample']).strip()}={(row[1]['Reverse']).strip()}$"
-        for row in bc_csv.iterrows()
+        f"{row['Sample'].strip()}={reverse_complement(row['Sequence'].strip())}$"
+        for _, row in bc_csv.iterrows()
     ]
     bcs = " -a ".join(bcs)  # anchored 3' adapters
 
-    # input example = "trimmed_forward_libN.fastq.gz" 
-    prefix = fastq.name.split(".")[0].removeprefix("trimmed_") # forward_libN
+    # input example = "trimmed_forward_libN.fastq.gz"
+    prefix = fastq.name.split(".")[0].removeprefix("trimmed_")  # forward_libN
 
     cmd = f"""cutadapt -e 0 --no-indels -j 0 -a {bcs} -o {prefix}_{{name}}.fastq.gz {fastq}"""
     os.system(cmd)
+
 
 
 if __name__ == "__main__":

@@ -55,36 +55,45 @@ include { transpose_counts } from './modules/visualization'
 
 
 // ------------ FUNCTIONS ------------
+Channel
+    .value(params.csv_dir)
+    .set { csv_dir }
+Channel
+    .value(params.index_dir)
+    .set{index_dir}
+Channel
+    .value(params.ref_fasta)
+    .set{ref_fasta}
+Channel
+    .fromPath("$params.csv_dir/fiveprime.csv")
+    .set { lib_csv }
 
-def getPrefix(file) {
-    return (file.name =~ /(.*)_[0-9]{1,10}\.fast5/)[0][1]
-}
-
-def getSAF(bam) {
-    saf = params.saf_file
-    return tuple(saf, bam)
-}
+Channel
+    .fromPath("$params.csv_dir/threeprime.csv")
+    .set { bc_csv }
+Channel
+    .fromPath("$params.fastq_dir/*.fastq.gz")
+    .set { fastq_file }
+   
 
 
 // ------------ LOGGING ------------
-
-// copy the files in params.csv_dir to the output directory
 process input_logger {
     publishDir "${params.output_dir}/input_logs", mode: 'copy'
 
     input:
-        val csv_dir
+        path lib_csv
+        path bc_csv
+        path saf
         path input_params
-        path fastq_dir  // can be either fastq_dir or fast5_dir
+        path fastq_dir
 
     output:
-        path "*", includeInputs: true
-
-    script:
-        """
-        cp ${csv_dir.getParent()}/* .
-        ls $fastq_dir > input_files.txt
-        """
+        path "input_files.txt"
+    
+    """
+    ls $fastq_dir > input_files.txt
+    """
 }
 
 // ------------ INPUT FILES ------------
@@ -94,24 +103,6 @@ if (!params.enable_isoform_counting) {
         .fromPath("${params.gtf_file}")
         .set{gtf_file}
 }
-
-// ------------ RESOURCE FILES ------------
-
-Channel
-    .value(params.index_dir)
-    .set{index_dir}
-Channel
-    .value(params.bc_csv)
-    .set{bc_csv}
-Channel
-    .value(params.lib_csv)
-    .set{lib_csv}
-Channel
-    .fromPath(params.lib_csv)
-    .set{csv_dir}
-Channel
-    .value(params.ref_fasta)
-    .set{ref_fasta}
 
 // ------------ CONFIG FILES ------------
 
@@ -136,54 +127,48 @@ Channel
     .set{internal_adapters}
 
 
+def getSAF(bam) {
+    saf = params.saf_file
+    return tuple(saf, bam)
+}
+
 workflow {
     /* ----- LOGGING ----- */
     input_logger(
-        csv_dir,
+        Channel.fromPath("$params.csv_dir/fiveprime.csv"),
+        Channel.fromPath("$params.csv_dir/threeprime.csv"),
+        Channel.fromPath("$params.csv_dir/*.saf"),
         Channel.fromPath("$baseDir/*.yaml"),
         params.fastq_dir
     )
 
-    Channel
-        .fromPath("$params.fastq_dir/*.fastq.gz") \
-        | set { fastq_file }
-   
     // raw read QC
     raw_fastqc(fastq_file)
     multiqc_raw_logs = raw_fastqc.out
     
     /* ----- ORIENTATION DEMULTIPLEXING ----- */
-    if (params.enable_orientation_demultiplexing) {
+    demultiplex_orientation(
+        fw_adapters,
+        rv_adapters,
+        fastq_file
+    )
 
-        demultiplex_orientation(
-            fw_adapters,
-            rv_adapters,
-            fastq_file
-        )
-
-        demultiplex_orientation.out.trimmed_fastqs | oriented_fastqc
+    demultiplex_orientation.out.trimmed_fastqs | oriented_fastqc
         
-        orientation_stats(
-            demultiplex_orientation.out.trimmed_fastqs,
-            "orientation_dmplexed"
-        )
+    orientation_stats(
+        demultiplex_orientation.out.trimmed_fastqs,
+        "orientation_dmplexed")
         
         
-        multiqc_others_logs = demultiplex_orientation.out.log
+    multiqc_others_logs = demultiplex_orientation.out.log
 
-        //multiqc_logs = multiqc_logs
-        //    .concat(oriented_fastqc.out)
-        //    .collect()  // makes multiqc wait for all to be emitted
+    //multiqc_logs = multiqc_logs
+    //    .concat(oriented_fastqc.out)
+    //    .collect()  // makes multiqc wait for all to be emitted
 
-        // output channels
-        oriented_fastqs     = demultiplex_orientation.out.trimmed_fastqs
-        //multiqc_logs        = multiqc_logs.concat(demultiplex_orientation.out.log)
-
-    }
-    else {
-        // output channels
-        oriented_fastqs     = fastq_file
-    }
+    // output channels
+    oriented_fastqs     = demultiplex_orientation.out.trimmed_fastqs
+    //multiqc_logs        = multiqc_logs.concat(demultiplex_orientation.out.log)
 
     /* ----- REVERSE COMPLEMENT OF TRIMMED READS ----- */
     oriented_fastqs \
@@ -199,32 +184,24 @@ workflow {
 	    | set { complemented_fastqs }
     
     /* LIBRARY DEMULTIPLEXING */
+    demultiplex_library(
+       complemented_fastqs,
+       lib_csv
+    )
 
-    if (params.enable_library_demultiplexing) {
+    lib_stats(
+       demultiplex_library.out.fastqs.collect(),
+       "library_dmplexed"
+    )
 
-        demultiplex_library(
-            complemented_fastqs,
-            lib_csv
-        )
+    // output channels
+    demultiplex_library.out.fastqs \
+    | flatten \
+    | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
+    | set {lib_dmplexed_fastqs}
 
-        lib_stats(
-            demultiplex_library.out.fastqs.collect(),
-            "library_dmplexed"
-        )
+    multiqc_others_logs = multiqc_others_logs.concat(demultiplex_library.out.log.collect())
 
-        // output channels
-        demultiplex_library.out.fastqs \
-        | flatten \
-        | filter { it.simpleName =~ /^((?!.*(unknown).*).)*$/ } \
-        | set {lib_dmplexed_fastqs}
-
-        multiqc_others_logs = multiqc_others_logs.concat(demultiplex_library.out.log.collect())
-
-    }
-    else {
-        // output channels
-        lib_dmplexed_fastqs = complemented_fastqs
-    }
 
 
     /* INTERNAL ADAPTER TRIMMING */
@@ -241,27 +218,19 @@ workflow {
     multiqc_others_logs = multiqc_others_logs.concat(adapter_trim.out.log.collect())
     
     /* BARCODE DEMULTIPLEXING */
-    if (params.enable_barcode_demultiplexing) {
+    demultiplex_bc(
+        adapter_trim.out.fastqs,
+        bc_csv
+    )
 
-        demultiplex_bc(
-            adapter_trim.out.fastqs,
-            bc_csv
-        )
+    bc_stats(
+        demultiplex_bc.out.fastqs.collect(),
+        "bc_dmplexed"
+    )
 
-        bc_stats(
-            demultiplex_bc.out.fastqs.collect(),
-            "bc_dmplexed"
-        )
-
-        // output channels
-        bc_demultiplex_fastqs   = demultiplex_bc.out.fastqs
-        multiqc_others_logs            = multiqc_others_logs.concat(demultiplex_bc.out.log)
-
-    }
-    else {
-        // output channels
-        bc_demultiplex_fastqs   = adapter_trim.out.fastqs
-    }
+    // output channels
+    bc_demultiplex_fastqs   = demultiplex_bc.out.fastqs
+    multiqc_others_logs            = multiqc_others_logs.concat(demultiplex_bc.out.log)
 
     /* EXTRACT UMI */
     bc_demultiplex_fastqs \
