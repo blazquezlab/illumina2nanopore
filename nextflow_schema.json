@@ -120,6 +120,7 @@
                     "default": "inputs/index/annotations.gtf",
                     "format": "file-path"
                 },
+                "multimapping_allowed": {
                     "type": "boolean",
                     "default": false
                 },
@@ -128,8 +129,7 @@
                     "default": false
                 }
             }
-        }
-    },
+        },
     "properties": {
         "multiqc_config": {
             "type": "string",
