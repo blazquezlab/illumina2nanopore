@@ -138,14 +138,9 @@
         }
     },
     "allOf": [
-        {
-            "$ref": "#/definitions/run_options"
-        },
-        {
-            "$ref": "#/definitions/demultiplexing"
-        },
-        {
-            "$ref": "#/definitions/alignment_options"
-        }
-    ]
+        { "$ref": "#/definitions/run_options" },
+        { "$ref": "#/definitions/demultiplexing" },
+        { "$ref": "#/definitions/alignment_options" }
+    	]
+    }
 }
